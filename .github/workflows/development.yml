@@ -43,15 +43,12 @@ jobs:
       - run: npm run test:python
       # The TD-side modules must import on the floor pyproject declares, not
       # only on the newest interpreter. Older TouchDesigner builds ship it.
-      - name: Set up the minimum supported Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.9"
+      # actions/setup-python has no 3.9 build for ubuntu-latest (26.04), so
+      # uv fetches a standalone 3.9 instead.
       - name: Run TD-side tests on the minimum supported Python
         run: |
-          python -m pip install --upgrade pip
-          pip install pytest
-          python -m pytest tests/python
+          pip install uv
+          uv run --no-project --python 3.9 --with pytest python -m pytest tests/python
       - run: npm run test:e2e
       - name: Test MCPB package build
         run: |

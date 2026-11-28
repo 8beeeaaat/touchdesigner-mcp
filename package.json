@@ -108,6 +108,7 @@
 		"plugin:check": "node scripts/syncOpenaiPlugin.mjs --check"
 	},
 	"files": [
-		"dist/**/*"
+		"dist/**/*",
+		"plugins/touchdesigner/skills/**/*"
 	]
 }

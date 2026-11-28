@@ -2,6 +2,7 @@
 
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { ConsoleLogger } from "./core/logger.js";
+import { loadTouchDesignerSkills } from "./features/skills/index.js";
 import { TouchDesignerServer } from "./server/touchDesignerServer.js";
 import { createTouchDesignerClient } from "./tdClient/index.js";
 import type {
@@ -169,12 +170,15 @@ export async function startServer(params?: {
 		process.env.TD_WEB_SERVER_HOST = args.host;
 		process.env.TD_WEB_SERVER_PORT = args.port.toString();
 
+		// Skills extension catalog: hashed once, attached to every server instance
+		const skills = await loadTouchDesignerSkills(new ConsoleLogger());
+
 		// Handle stdio mode
 		if (transportConfig.type === "stdio") {
 			// serveStdio owns the protocol-era decision for the connection:
 			// the opening exchange selects 2026-07-28 or the legacy handshake,
 			// and one instance from the factory is pinned for the connection.
-			serveStdio(() => TouchDesignerServer.create());
+			serveStdio(() => TouchDesignerServer.create({ skills }));
 
 			console.error("MCP server started in stdio mode");
 			return;
@@ -187,7 +191,8 @@ export async function startServer(params?: {
 
 			// MCP server state is request-scoped, while the TouchDesigner client
 			// retains compatibility results across requests for their configured TTL.
-			const serverFactory = () => TouchDesignerServer.create({ tdClient });
+			const serverFactory = () =>
+				TouchDesignerServer.create({ skills, tdClient });
 
 			// Create Express HTTP manager with server factory
 			const httpManager = new ExpressHttpManager(
