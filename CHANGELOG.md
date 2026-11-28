@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-11-28
+
+### Upgrade Notes
+
+**No action needed — this is a Node-side release.** The MCP API version stays at `1.6.1`, so a `1.6.1` TouchDesigner component keeps working unchanged and does not need to be re-imported. The Node server self-updates through the documented `npx -y touchdesigner-mcp-server@latest` config on the next MCP client restart.
+
+- The server now also declares the `resources` capability and the `io.modelcontextprotocol/skills` extension. Clients that do not implement the extension see the skill files as ordinary `skill://` resources; nothing about tools or prompts changes.
+- Components older than `1.3.0` are still refused at connection time.
+
+### Added
+
+- **The server publishes its workflow skills over the [MCP Skills extension](https://github.com/modelcontextprotocol/ext-skills)** (`io.modelcontextprotocol/skills`, with `directoryRead`). The eight skills that ship with the plugin — `fundamentals`, `python-api`, `setup`, `launch`, `debug`, `overview`, `perf`, `snapshot` — are served as `skill://<name>/SKILL.md` with a SHA-256 digest and size for every file, so any MCP host that supports the extension can discover them through `skills/list` and verify what it loads, without installing the Claude Code or Codex plugin. `skills/get` answers for each skill by URI, and `resources/directory/read` lists a skill's folders such as `references/`. The catalog is hashed once at startup and shared by every connection, including each per-request server in HTTP mode; if the skill folder is missing the server logs an error and keeps serving tools without skills ([#249](https://github.com/8beeeaaat/touchdesigner-mcp/pull/249)).
+
+### Changed
+
+- The npm package now includes `plugins/touchdesigner/skills/`, the files the Skills extension serves ([#249](https://github.com/8beeeaaat/touchdesigner-mcp/pull/249)).
+- Released version `2.3.0` across package metadata (`package.json`), MCP bundle manifest (`mcpb/manifest.json`), and server registry metadata (`server.json`), including the updated MCPB download URL and checksum so npm and MCPB installations resolve the same release. The MCP API version (`src/api/index.yml`, `td/modules/utils/version.py`, `pyproject.toml`, and `mcpCompatibility.expectedApiVersion` in `package.json`) stays at `1.6.1` since this release contains no server/API contract changes.
+
+### Security
+
+- Resolved the open Dependabot alerts by raising the MCP SDK floors to the patched releases and refreshing the affected transitive packages ([#248](https://github.com/8beeeaaat/touchdesigner-mcp/pull/248)).
+
+### Technical
+
+- **Dependency Updates** ([#248](https://github.com/8beeeaaat/touchdesigner-mcp/pull/248)):
+  - `@modelcontextprotocol/server` / `core` / `client` ^2.0.0 → ^2.4.0
+  - `@modelcontextprotocol/node` ^2.0.0 → ^2.1.2
+  - `@modelcontextprotocol/express` ^2.0.0 → ^2.0.2
+  - `zod` 4.6.5 → 4.6.7
+  - `vitest` / `@vitest/coverage-v8` 5.0.1 → 5.0.5
+  - `@hono/node-server` (override) 2.0.11 → 2.1.5
+  - `undici` (override) ^7.29.0 → ^7.30.1
+  - lockfile: `hono` 4.13.8 → 4.13.14, `qs` 6.16.0 → 6.17.1, `body-parser` 2.3.0 → 2.4.0, `follow-redirects` 1.16.0 → 1.16.2, `fast-uri` 3.1.8 → 3.1.9, `source-map-js` 1.2.1 → 1.2.2, `vite` 8.3.0 → 8.3.5
+- The Skills extension is pinned end to end: `tests/e2e/skills.e2e.test.ts` drives the built server over stdio and Streamable HTTP with the SDK `SkillsClient`, which checks each file's size, SHA-256 and frontmatter against the published entry, and `tests/unit/skills.test.ts` recomputes the digests from the files on disk ([#249](https://github.com/8beeeaaat/touchdesigner-mcp/pull/249)).
+- CI runs the TD-side tests on Python 3.9 through `uv`, because `actions/setup-python` has no 3.9 build for the current `ubuntu-latest` image ([#249](https://github.com/8beeeaaat/touchdesigner-mcp/pull/249)).
+
+### Contributors
+
+- [@8beeeaaat](https://github.com/8beeeaaat) — added the MCP Skills extension and resolved the Dependabot alerts ([#248](https://github.com/8beeeaaat/touchdesigner-mcp/pull/248), [#249](https://github.com/8beeeaaat/touchdesigner-mcp/pull/249)).
+
 ## [2.2.0] - 2026-10-30
 
 ### Upgrade Notes

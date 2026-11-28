@@ -1,6 +1,6 @@
 {
 	"name": "touchdesigner-mcp-server",
-	"version": "2.2.0",
+	"version": "2.3.0",
 	"description": "MCP server for TouchDesigner",
 	"repository": {
 		"type": "git",
