@@ -62,9 +62,18 @@ Prompts provide instructions for AI agents to perform specific actions in TouchD
 | `Node connection`  | Provides instructions to connect nodes within TouchDesigner.                |
 | `Check node errors`| Checks errors and warnings on a specified node, and recursively for its descendants. |
 
-### Resources
+### Resources and Skills
 
-Not implemented.
+The server implements the [MCP Skills extension](https://github.com/modelcontextprotocol/ext-skills) (`io.modelcontextprotocol/skills`, with `directoryRead`). The workflow skills of the bundled plugin (`plugins/touchdesigner/skills/`) are served as `skill://<name>/SKILL.md` resources with SHA-256 digests, so any MCP host that supports the extension can discover them through `skills/list` without installing the plugin.
+
+| Skill          | Purpose                                                                 |
+| :------------- | :---------------------------------------------------------------------- |
+| `fundamentals` | Conventions the tools expect and the inspect → create → verify workflow |
+| `python-api`   | Resolving TouchDesigner Python APIs live instead of guessing            |
+| `setup` / `launch` | Checking the connection / starting TouchDesigner with the component |
+| `debug` / `overview` / `perf` / `snapshot` | Error investigation, project overview, cook-time profiling, TOP preview |
+
+Hosts without the extension see the same files as ordinary resources. No other resources are served.
 
 ## Developer Guide
 

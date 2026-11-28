@@ -62,9 +62,18 @@ TouchDesigner MCPは、AIモデルとTouchDesigner WebServer DAT 間のブリッ
 | `Node connection`          | TouchDesigner内でノード同士を接続するための指示を提供します。 |
 | `Check node errors`               | 指定されたノードのエラーをチェックします。子ノードがあれば再帰的にチェックします。           |
 
-### リソース (Resources)
+### リソースとスキル (Resources / Skills)
 
-未実装
+[MCP Skills 拡張](https://github.com/modelcontextprotocol/ext-skills)(`io.modelcontextprotocol/skills`、`directoryRead` 対応)を実装しています。同梱プラグインのワークフロー skill(`plugins/touchdesigner/skills/`)を SHA-256 digest 付きの `skill://<name>/SKILL.md` リソースとして配信するため、拡張に対応した MCP ホストならプラグインを入れなくても `skills/list` で発見できます。
+
+| Skill          | 用途                                                       |
+| :------------- | :--------------------------------------------------------- |
+| `fundamentals` | ツールが前提とする規約と、調べる → 作る → 確かめる の手順 |
+| `python-api`   | TouchDesigner の Python API を推測せず実機から引く         |
+| `setup` / `launch` | 接続確認 / コンポーネント込みで TouchDesigner を起動   |
+| `debug` / `overview` / `perf` / `snapshot` | エラー調査・プロジェクト概要・クック時間計測・TOP のプレビュー |
+
+拡張に未対応のホストからは、同じファイルが通常のリソースとして見えます。それ以外のリソースは配信していません。
 
 ## 開発者向け
 

@@ -8,6 +8,7 @@ const {
 	httpManagerStartMock,
 	httpManagerStopMock,
 	serveStdioMock,
+	sharedSkills,
 	sharedTdClient,
 	TouchDesignerServerCreateMock,
 } = vi.hoisted(() => {
@@ -15,6 +16,7 @@ const {
 	const serveStdioMock = vi.fn(defaultServeStdioImpl);
 	const TouchDesignerServerCreateMock = vi.fn(() => ({}));
 	const sharedTdClient = { kind: "shared TouchDesigner client" };
+	const sharedSkills = { kind: "shared skills catalog" };
 	const createTouchDesignerClientMock = vi.fn(() => sharedTdClient);
 	const httpManagerStartMock = vi
 		.fn()
@@ -36,6 +38,7 @@ const {
 		httpManagerStartMock,
 		httpManagerStopMock,
 		serveStdioMock,
+		sharedSkills,
 		sharedTdClient,
 		TouchDesignerServerCreateMock,
 	};
@@ -48,6 +51,13 @@ vi.mock("@modelcontextprotocol/server/stdio", () => ({
 
 vi.mock("../../src/server/touchDesignerServer.js", () => ({
 	TouchDesignerServer: { create: TouchDesignerServerCreateMock },
+}));
+
+// cli.ts starts a server on import. A real skills load (file I/O) would push
+// that import-time serveStdio call into a later test; resolving immediately
+// keeps it inside the import.
+vi.mock("../../src/features/skills/index.js", () => ({
+	loadTouchDesignerSkills: vi.fn(async () => sharedSkills),
 }));
 
 vi.mock("../../src/tdClient/index.js", () => ({
@@ -334,10 +344,13 @@ describe("CLI", () => {
 			serverFactory();
 
 			expect(TouchDesignerServerCreateMock).toHaveBeenCalledTimes(2);
+			// One skills catalog per process, attached to every per-request server
 			expect(TouchDesignerServerCreateMock).toHaveBeenNthCalledWith(1, {
+				skills: sharedSkills,
 				tdClient: sharedTdClient,
 			});
 			expect(TouchDesignerServerCreateMock).toHaveBeenNthCalledWith(2, {
+				skills: sharedSkills,
 				tdClient: sharedTdClient,
 			});
 		});

@@ -1,5 +1,6 @@
 import type { Transport } from "@modelcontextprotocol/server";
 import { McpServer } from "@modelcontextprotocol/server";
+import type { SkillsExtension } from "@modelcontextprotocol/server/ext/skills";
 import type { ILogger } from "../core/logger.js";
 import { ConsoleLogger } from "../core/logger.js";
 import type { Result } from "../core/result.js";
@@ -23,6 +24,8 @@ export interface TouchDesignerCapabilities {
 
 export interface TouchDesignerServerParams {
 	tdClient?: TouchDesignerClient;
+	/** Skills extension catalog to serve; built once per process, attached per server */
+	skills?: SkillsExtension;
 }
 
 /**
@@ -58,6 +61,11 @@ export class TouchDesignerServer {
 		this.connectionManager = new ConnectionManager(this.server, this.logger);
 
 		this.registerAllFeatures();
+
+		// Registers skills/list, skills/get, resources/directory/read and the
+		// skill:// resources, and declares the extension and `resources`
+		// capabilities. Must run before the server connects.
+		params.skills?.attach(this.server);
 	}
 
 	/**
